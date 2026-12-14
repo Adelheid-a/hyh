@@ -1,6 +1,6 @@
-// Biblioteca heredada de Rutina (la app del dueño); se reutiliza al armar la rutina de HYH.
-// Rutina basada en rutinagym.pdf ("Físico marcado"), adaptada al equipo del gimnasio:
-// multiestación de poleas (jalón, remo bajo, polea ajustable), barras, bancos inclinados y máquinas de pierna.
+// HYH: ejercicios y rutina. La biblioteca viene de Rutina (mismo gimnasio) más los ejercicios de pierna
+// y glúteo de HYH. Equipo: multiestación de poleas (el cruce solo arriba o abajo), jalón, remo bajo, barras,
+// rack, bancos, máquinas de pierna (prensa, hack, curl femoral, extensión, hip thrust), elíptica y bici.
 // sets: número de series; reps: [mín, máx]; unit: 'reps' | 's' (segundos);
 // load (en EXERCISES): 'none' = sin peso; por defecto kg.
 // ill (en EXERCISES): reutiliza la ilustración de otro ejercicio.
@@ -43,6 +43,33 @@ const EXERCISES = {
         ['Despegar la cadera del banco', 'Glúteos apoyados toda la serie.'],
         ['Abrir los codos a 90°', 'Codos en diagonal, un poco hacia el cuerpo.'],
         ['Entrenar sin seguros', 'Pon los seguros del rack a la altura del pecho o usa el multipower.'],
+      ],
+    },
+  },
+  press_banca: {
+    kind: 'c', g: ['pecho'], noFail: true, short: 'Press de banca',
+    name: 'Press de banca con barra', alt: 'banco plano con soportes, con seguros', muscle: 'Pecho · tríceps',
+    cue: 'Omóplatos juntos; baja la barra a la mitad del pecho, con control.',
+    how: {
+      setup: [
+        'Barra en los soportes a la altura de tus brazos casi estirados. Si el banco tiene seguros, ponlos a la altura del pecho.',
+        'Acuéstate con los ojos justo debajo de la barra y los pies firmes en el suelo.',
+        'Agarre un poco más ancho que los hombros, muñecas rectas sobre los antebrazos.',
+        'Junta y baja los omóplatos antes de sacar la barra; mantenlos así toda la serie.',
+      ],
+      move: [
+        'Saca la barra y colócala sobre la mitad del pecho con los brazos estirados.',
+        'Bájala hasta rozar el pecho, un poco abajo de la línea de los pezones, con los codos en diagonal (unos 45–70° del torso).',
+        'Empuja hacia arriba y un poco hacia la cara hasta casi estirar los brazos.',
+      ],
+      tempo: '2 s bajando · empuje firme',
+      breath: 'Toma aire arriba, aguántalo al bajar y suéltalo al pasar la parte difícil del empuje.',
+      feel: 'Pecho, frente del hombro y tríceps.',
+      errors: [
+        ['Rebotar la barra en el pecho', 'Baja controlado y toca suave.'],
+        ['Despegar la cadera del banco', 'Glúteos apoyados toda la serie.'],
+        ['Abrir los codos a 90°', 'Codos en diagonal, un poco hacia el cuerpo.'],
+        ['Entrenar sin seguros ni quien te cuide', 'Seguros puestos o alguien detrás de la barra.'],
       ],
     },
   },
@@ -194,7 +221,7 @@ const EXERCISES = {
     },
   },
   press_cerrado: {
-    ill: 'press_plano', short: 'Press cerrado', g: ['triceps', 'pecho'],
+    ill: 'press_plano', short: 'Press cerrado', g: ['brazos', 'pecho'],
     name: 'Press cerrado con mancuernas', alt: 'palmas enfrentadas, mancuernas juntas', muscle: 'Tríceps · pecho',
     cue: 'Mancuernas pegadas entre sí y codos cerca del cuerpo.',
     how: {
@@ -219,7 +246,7 @@ const EXERCISES = {
   },
   fondos: {
     short: 'Fondos',
-    load: 'lastre', kind: 'c', g: ['pecho', 'triceps'],
+    load: 'lastre', kind: 'c', g: ['pecho', 'brazos'],
     name: 'Fondos en paralelas', alt: 'con peso extra cuando pases de 12', muscle: 'Pecho · tríceps',
     cue: 'Inclínate un poco al frente y baja hasta que el brazo quede paralelo al suelo.',
     how: {
@@ -416,13 +443,13 @@ const EXERCISES = {
     },
   },
   face_pull: {
-    g: ['posterior'],
-    name: 'Face pull en polea media', alt: 'con cuerda', muscle: 'Deltoide posterior',
-    cue: 'Polea a la altura de la cara; pausa de un segundo.',
+    g: ['hombro'],
+    name: 'Face pull en polea alta', alt: 'con cuerda', muscle: 'Deltoide posterior',
+    cue: 'Jala la cuerda hacia la frente con los codos altos; pausa de un segundo.',
     how: {
       setup: [
-        'Polea ajustable a la altura de la cara, con cuerda.',
-        'Toma un extremo en cada mano y da un paso atrás.',
+        'Polea en la posición más alta, con cuerda.',
+        'Toma un extremo en cada mano y da uno o dos pasos atrás, hasta que el cable baje en diagonal hacia tu cara.',
         'Pies al ancho de la cadera o uno adelante, torso derecho.',
       ],
       move: [
@@ -442,9 +469,9 @@ const EXERCISES = {
 
   // ---- hombros
   press_hombro: {
-    kind: 'c', g: ['frontal'],
+    kind: 'c', g: ['hombro'],
     name: 'Press de hombro sentado', alt: 'en máquina o con mancuernas', muscle: 'Deltoides',
-    cue: 'Solo si no causa dolor; no fuerces el rango.',
+    cue: 'Empuje firme hacia arriba; baja con control.',
     how: {
       setup: [
         'En máquina, ajusta el asiento para que los agarres queden a la altura de los hombros. Con mancuernas, banco casi vertical.',
@@ -465,7 +492,7 @@ const EXERCISES = {
     },
   },
   elev_laterales: {
-    g: ['lateral'],
+    g: ['hombro'],
     name: 'Elevaciones laterales', alt: 'con mancuernas', muscle: 'Deltoide lateral',
     cue: 'Codos algo flexionados; evita balancearte.',
     how: {
@@ -488,7 +515,7 @@ const EXERCISES = {
     },
   },
   lat_polea: {
-    g: ['lateral'],
+    g: ['hombro'],
     name: 'Elevación lateral en polea baja', alt: 'un brazo a la vez', muscle: 'Deltoide lateral',
     cue: 'Empieza con la mano cruzada frente a la cadera; sube hasta el hombro.',
     how: {
@@ -513,7 +540,7 @@ const EXERCISES = {
     },
   },
   pajaro_polea: {
-    g: ['posterior'],
+    g: ['hombro'],
     name: 'Pájaro en polea media', alt: 'un brazo a la vez', muscle: 'Deltoide posterior',
     cue: 'Brazo casi recto; abre hacia atrás sin encoger el hombro.',
     how: {
@@ -540,7 +567,7 @@ const EXERCISES = {
 
   // ---- brazos
   ext_triceps: {
-    g: ['triceps'],
+    g: ['brazos'],
     name: 'Tríceps con cuerda en polea alta', muscle: 'Tríceps',
     cue: 'Codos pegados al torso.',
     how: {
@@ -564,7 +591,7 @@ const EXERCISES = {
     },
   },
   triceps_barra: {
-    ill: 'ext_triceps', short: 'Tríceps con barra', g: ['triceps'],
+    ill: 'ext_triceps', short: 'Tríceps con barra', g: ['brazos'],
     name: 'Tríceps con barra recta en polea alta', alt: 'agarre con las palmas hacia abajo', muscle: 'Tríceps',
     cue: 'Codos pegados al torso; estira los brazos hasta abajo.',
     how: {
@@ -589,12 +616,12 @@ const EXERCISES = {
   },
   ext_sobre_cabeza: {
     short: 'Tríceps sobre cabeza',
-    g: ['triceps'],
+    g: ['brazos'],
     name: 'Extensión de tríceps sobre la cabeza', alt: 'en polea con cuerda', muscle: 'Tríceps',
     cue: 'Codos apuntando al frente y quietos; estira por completo.',
     how: {
       setup: [
-        'Polea a la altura de la cadera o un poco más abajo, con cuerda.',
+        'Polea en la posición más baja, con cuerda.',
         'Toma la cuerda, gira de espaldas a la polea y llévala detrás de la cabeza.',
         'Da un paso al frente con un pie adelante y el torso un poco inclinado; codos al frente, junto a la cabeza.',
       ],
@@ -613,12 +640,12 @@ const EXERCISES = {
     },
   },
   press_frances: {
-    g: ['triceps'],
+    g: ['brazos'],
     name: 'Press francés con barra', alt: 'barra Z si hay', muscle: 'Tríceps',
     cue: 'Solo se mueven los codos; baja la barra detrás de la frente.',
     how: {
       setup: [
-        'Acostado en banco plano con la barra (barra Z si hay), agarre al ancho de los hombros.',
+        'Acostada en banco plano con la barra (barra Z si hay), agarre al ancho de los hombros.',
         'Brazos estirados sobre el pecho y luego un poco inclinados hacia la cabeza.',
         'Pies firmes en el suelo.',
       ],
@@ -637,7 +664,7 @@ const EXERCISES = {
     },
   },
   curl_barra: {
-    g: ['biceps'],
+    g: ['brazos'],
     name: 'Curl con barra', muscle: 'Bíceps',
     cue: 'Codos quietos; baja lentamente.',
     how: {
@@ -661,7 +688,7 @@ const EXERCISES = {
     },
   },
   curl_cuerda: {
-    g: ['biceps'],
+    g: ['brazos'],
     ill: 'curl_polea',
     name: 'Curl martillo con cuerda', alt: 'polea baja', muscle: 'Bíceps · antebrazo',
     cue: 'Muñecas neutras y movimiento controlado.',
@@ -686,7 +713,7 @@ const EXERCISES = {
     },
   },
   curl_z: {
-    ill: 'curl_barra', short: 'Curl barra Z', g: ['biceps'],
+    ill: 'curl_barra', short: 'Curl barra Z', g: ['brazos'],
     name: 'Curl de pie con barra Z', alt: 'agarre en la parte inclinada', muscle: 'Bíceps',
     cue: 'Codos pegados al cuerpo; sube sin balancear el torso.',
     how: {
@@ -710,7 +737,7 @@ const EXERCISES = {
     },
   },
   curl_polea_z: {
-    ill: 'curl_polea', short: 'Curl con barra Z', g: ['biceps'],
+    ill: 'curl_polea', short: 'Curl con barra Z', g: ['brazos'],
     name: 'Curl en polea baja con barra Z', alt: 'agarre inclinado, más cómodo para la muñeca', muscle: 'Bíceps',
     cue: 'Codos pegados al cuerpo; sube sin balancearte y baja lento.',
     how: {
@@ -735,7 +762,7 @@ const EXERCISES = {
   },
   curl_polea: {
     short: 'Curl en polea',
-    g: ['biceps'],
+    g: ['brazos'],
     name: 'Curl en polea baja', alt: 'barra recta', muscle: 'Bíceps',
     cue: 'Codos quietos; aprieta arriba un segundo.',
     how: {
@@ -760,7 +787,7 @@ const EXERCISES = {
   },
   curl_inclinado: {
     short: 'Curl inclinado',
-    g: ['biceps'],
+    g: ['brazos'],
     name: 'Curl inclinado con mancuernas', muscle: 'Bíceps',
     cue: 'Baja lentamente para controlar la repetición.',
     how: {
@@ -784,7 +811,7 @@ const EXERCISES = {
     },
   },
   spider_curl: {
-    short: 'Spider curl', g: ['biceps'],
+    short: 'Spider curl', g: ['brazos'],
     name: 'Spider curl con mancuernas', alt: 'pecho apoyado en banco inclinado', muscle: 'Bíceps',
     cue: 'Brazos colgando rectos; sube sin mover los codos y aprieta arriba.',
     how: {
@@ -808,7 +835,7 @@ const EXERCISES = {
     },
   },
   spider_curl_z: {
-    short: 'Spider curl Z', g: ['biceps'],
+    short: 'Spider curl Z', g: ['brazos'],
     name: 'Spider curl con barra Z', alt: 'pecho apoyado en banco inclinado', muscle: 'Bíceps',
     cue: 'Brazos colgando rectos; sube la barra sin mover los codos y aprieta arriba.',
     how: {
@@ -832,7 +859,7 @@ const EXERCISES = {
     },
   },
   curl_predicador: {
-    g: ['biceps'],
+    g: ['brazos'],
     name: 'Curl predicador', alt: 'barra Z o recta, en banco predicador', muscle: 'Bíceps',
     cue: 'Brazo pegado al cojín; baja hasta casi estirar, sin rebotar.',
     how: {
@@ -856,9 +883,137 @@ const EXERCISES = {
     },
   },
 
+  // ---- pierna y glúteo (HYH)
+  sentadilla: {
+    kind: 'c', g: ['cuadriceps'], noFail: true,
+    name: 'Sentadilla con barra', alt: 'en rack con seguros; talones sobre un disco si el tobillo lo pide', muscle: 'Cuádriceps · glúteo',
+    cue: 'Baja con control hasta que el muslo quede paralelo; rodillas en la línea de las puntas.',
+    how: {
+      setup: [
+        'Barra en el rack a la altura de la mitad del pecho. Pon los seguros (barras de protección) un poco abajo de donde llegas al bajar.',
+        'Métete bajo la barra y apóyala en la parte alta de la espalda, sobre el músculo, no sobre el cuello.',
+        'Manos un poco más anchas que los hombros, codos hacia abajo y omóplatos juntos.',
+        'Saca la barra con dos pasos cortos hacia atrás. Pies al ancho de los hombros, puntas un poco hacia afuera.',
+        'Si el tobillo no te deja bajar con los talones apoyados o te molesta, pon un disco delgado (2.5–5 kg) bajo cada talón.',
+      ],
+      move: [
+        'Toma aire, aprieta el abdomen y baja llevando la cadera atrás y abajo mientras doblas las rodillas.',
+        'Baja hasta que el muslo quede paralelo al suelo o un poco más, con todo el pie apoyado.',
+        'Sube empujando el suelo con todo el pie; pecho y cadera suben juntos.',
+      ],
+      tempo: '2–3 s bajando · subida firme',
+      breath: 'Toma aire arriba, aguántalo al bajar y suéltalo al pasar la parte difícil de la subida.',
+      feel: 'Frente del muslo y glúteos. No debe doler el tobillo ni la rodilla.',
+      errors: [
+        ['Rodillas hacia adentro al subir', 'Empuja las rodillas hacia afuera, en la línea de las puntas.'],
+        ['Levantar los talones', 'Todo el pie apoyado; si se levantan, pon el disco bajo los talones.'],
+        ['Que la cadera suba antes que el pecho', 'Sube en bloque; si no puedes, baja el peso.'],
+        ['Entrenar sin seguros', 'Siempre con las barras de protección del rack puestas.'],
+      ],
+    },
+  },
+  sentadilla_hack: {
+    kind: 'c', g: ['cuadriceps'],
+    name: 'Sentadilla hack', alt: 'en máquina; si no hay, prensa con los pies altos', muscle: 'Cuádriceps · glúteo',
+    cue: 'Pies a media altura de la plataforma; baja profundo sin despegar los talones.',
+    how: {
+      setup: [
+        'Espalda completa pegada al respaldo y hombros debajo de las almohadillas.',
+        'Pies al ancho de la cadera, a media altura de la plataforma o un poco más arriba: así el tobillo se dobla menos y trabaja más el glúteo.',
+        'Toma las manijas, empuja para subir un poco y quita los seguros.',
+      ],
+      move: [
+        'Baja doblando las rodillas hasta que los muslos queden paralelos a la plataforma o un poco más abajo.',
+        'Empuja con todo el pie, sobre todo talón y media planta, hasta casi estirar las piernas.',
+        'Al terminar, pon los seguros antes de salir.',
+      ],
+      tempo: '2–3 s bajando · subida firme',
+      feel: 'Frente del muslo y glúteos.',
+      errors: [
+        ['Despegar los talones', 'Sube los pies en la plataforma.'],
+        ['Bloquear las rodillas arriba', 'Deja una pequeña flexión.'],
+        ['Despegar la cadera del respaldo abajo', 'Baja solo hasta donde la espalda siga pegada.'],
+      ],
+    },
+  },
+  bulgara: {
+    kind: 'c', g: ['gluteo', 'cuadriceps'], short: 'Búlgara',
+    name: 'Sentadilla búlgara con mancuernas', alt: 'pie de atrás sobre un banco', muscle: 'Glúteo · cuádriceps',
+    cue: 'Torso un poco inclinado al frente; baja recto y empuja con el talón de adelante.',
+    how: {
+      setup: [
+        'Banco plano detrás de ti. Una mancuerna en cada mano, brazos a los costados.',
+        'Apoya el empeine de un pie sobre el banco y da un paso largo al frente con el otro.',
+        'Con el pie de adelante lejos del banco, la rodilla casi no pasa la punta y el tobillo se dobla menos.',
+      ],
+      move: [
+        'Baja recto, doblando la rodilla de adelante, hasta que la rodilla de atrás quede cerca del suelo.',
+        'Inclina un poco el torso al frente para cargar más el glúteo.',
+        'Sube empujando con el talón y la media planta del pie de adelante.',
+        'Haz todas las repeticiones de un lado y luego cambia.',
+      ],
+      tempo: '2 s bajando · subida firme',
+      feel: 'Glúteo y frente del muslo de la pierna de adelante; la de atrás solo te equilibra. Si te molesta el tobillo, baja menos o empieza sin mancuernas.',
+      errors: [
+        ['Empujar con la pierna de atrás', 'La de atrás descansa; el trabajo es de la de adelante.'],
+        ['Rodilla de adelante hacia adentro', 'En la línea de la punta del pie.'],
+        ['Pie de adelante muy cerca del banco', 'Aléjalo hasta que al bajar todo el pie siga apoyado.'],
+      ],
+    },
+  },
+  patada_polea: {
+    g: ['gluteo'], short: 'Patada en polea',
+    name: 'Patada de glúteo en polea', alt: 'tobillera en polea baja', muscle: 'Glúteo',
+    cue: 'Patea hacia atrás con el glúteo, sin arquear la espalda.',
+    how: {
+      setup: [
+        'Polea en la posición más baja, con tobillera arriba del tobillo, no sobre el hueso.',
+        'De frente a la polea, un paso atrás, sosteniéndote de la torre.',
+        'Inclina el torso al frente con la espalda recta; la rodilla de apoyo un poco doblada.',
+      ],
+      move: [
+        'Lleva la pierna hacia atrás y un poco hacia afuera, con la rodilla un poco doblada.',
+        'Para cuando la pierna quede en línea con el torso y aprieta el glúteo un segundo.',
+        'Regresa despacio hasta que el pie quede junto al de apoyo.',
+        'Haz todas las repeticiones de un lado y luego cambia.',
+      ],
+      tempo: '1 s pateando · 1 s pausa · 2 s regresando',
+      feel: 'Glúteo de la pierna que patea. Si lo sientes en la espalda baja, sube menos.',
+      errors: [
+        ['Arquear la espalda para subir más', 'Para cuando la pierna quede en línea con el torso.'],
+        ['Girar la cadera', 'Cadera viendo al suelo; el pie no se voltea hacia afuera.'],
+        ['Columpiar la pierna', 'Movimiento controlado y pausa arriba.'],
+      ],
+    },
+  },
+  abduccion_polea: {
+    g: ['gluteo'], short: 'Abducción en polea',
+    name: 'Abducción de cadera en polea', alt: 'de pie, tobillera en polea baja; o con liga', muscle: 'Glúteo medio (lado de la cadera)',
+    cue: 'Abre la pierna hacia el lado sin inclinar el torso.',
+    how: {
+      setup: [
+        'Polea en la posición más baja, con tobillera arriba del tobillo, no sobre el hueso.',
+        'Párate de lado a la polea con la tobillera en la pierna más lejana; el cable cruza frente a tu pierna de apoyo.',
+        'Sostente de la torre con la mano más cercana y pon la otra en la cintura.',
+      ],
+      move: [
+        'Abre la pierna hacia el lado, casi recta, con la punta viendo al frente.',
+        'Sube hasta donde la cadera no se incline; normalmente es poco recorrido.',
+        'Pausa un segundo y regresa despacio hasta cruzar un poco frente a la otra pierna.',
+        'Termina todas las repeticiones y cambia de lado.',
+      ],
+      tempo: '1 s abriendo · 1 s pausa · 2 s regresando',
+      feel: 'Lado de la cadera, arriba del bolsillo del pantalón.',
+      errors: [
+        ['Inclinar el torso hacia el otro lado', 'Torso derecho; sube menos.'],
+        ['Girar la punta hacia arriba', 'Punta al frente; si gira, trabaja el frente del muslo.'],
+        ['Usar mucho peso', 'Funciona con poco peso y control.'],
+      ],
+    },
+  },
   // ---- pierna
   prensa: {
-    kind: 'c', g: ['pierna'],
+    kind: 'c', g: ['cuadriceps'],
     name: 'Prensa de pierna', muscle: 'Cuádriceps · glúteo',
     cue: 'Baja hasta 90° de rodilla sin despegar la cadera.',
     how: {
@@ -881,33 +1036,8 @@ const EXERCISES = {
       ],
     },
   },
-  rdl_barra: {
-    kind: 'c', g: ['pierna'],
-    name: 'Peso muerto rumano con barra', muscle: 'Isquios · glúteo',
-    cue: 'Lleva la cadera atrás y mantén la espalda neutra.',
-    how: {
-      setup: [
-        'Barra en el rack a media altura del muslo; tómala al ancho de los hombros, palmas hacia ti.',
-        'De pie, pies al ancho de la cadera y rodillas un poco flexionadas.',
-        'Pecho arriba, omóplatos atrás y abdomen firme.',
-      ],
-      move: [
-        'Lleva la cadera hacia atrás, como si cerraras una puerta con los glúteos, con la barra pegada a los muslos.',
-        'Baja hasta sentir el estiramiento atrás de las piernas, normalmente entre las rodillas y media espinilla.',
-        'Sube empujando la cadera al frente y apretando los glúteos.',
-      ],
-      tempo: '2–3 s bajando · 1 s subiendo',
-      breath: 'Toma aire y aprieta el abdomen antes de bajar; suéltalo arriba.',
-      feel: 'Parte de atrás del muslo y glúteos. Si lo sientes en la espalda baja, bajaste demasiado o se redondeó.',
-      errors: [
-        ['Redondear la espalda', 'Detente donde la espalda siga recta.'],
-        ['Bajar doblando las rodillas', 'Las rodillas casi no cambian; se mueve la cadera.'],
-        ['Separar la barra de las piernas', 'Pegada a los muslos todo el recorrido.'],
-      ],
-    },
-  },
   hip_thrust: {
-    kind: 'c', g: ['pierna'],
+    kind: 'c', g: ['gluteo'],
     name: 'Hip thrust en máquina', alt: 'o con barra y espalda en un banco', muscle: 'Glúteo',
     cue: 'Sube hasta que cadera, hombros y rodillas queden en línea; aprieta arriba.',
     how: {
@@ -931,7 +1061,7 @@ const EXERCISES = {
     },
   },
   ext_cuadriceps: {
-    g: ['pierna'],
+    g: ['cuadriceps'],
     name: 'Extensión de cuádriceps', muscle: 'Cuádriceps',
     cue: 'Pausa arriba con la pierna estirada; baja lento.',
     how: {
@@ -955,13 +1085,13 @@ const EXERCISES = {
     },
   },
   curl_femoral: {
-    g: ['pierna'],
-    name: 'Curl femoral', alt: 'acostado o sentado', muscle: 'Isquiotibiales',
+    g: ['femoral'],
+    name: 'Curl femoral', alt: 'acostada o sentada', muscle: 'Femoral (parte de atrás del muslo)',
     cue: 'Cadera pegada al banco; sube y baja controlado.',
     how: {
       setup: [
-        'Acostado: boca abajo con las rodillas justo fuera del borde del banco. Sentado: alinea la rodilla con el eje de la máquina.',
-        'Rodillo justo arriba de los talones.',
+        'Acostada: boca abajo con las rodillas justo fuera del borde del banco. Sentada: alinea la rodilla con el eje de la máquina.',
+        'Rodillo justo arriba de los talones, sin apretar el tobillo.',
         'Agárrate de las manijas.',
       ],
       move: [
@@ -979,7 +1109,7 @@ const EXERCISES = {
     },
   },
   talones: {
-    g: ['pierna'],
+    g: ['pantorrilla'],
     name: 'Elevación de talones en máquina', muscle: 'Pantorrilla',
     cue: 'Pausa arriba y baja despacio.',
     how: {
@@ -1007,7 +1137,7 @@ const EXERCISES = {
   crunch_polea: {
     g: ['abdomen'],
     name: 'Crunch en polea alta', alt: 'con cuerda', muscle: 'Abdomen',
-    cue: 'Pesado: si pasas de 12 reps, sube el peso. Flexiona el tronco; no tires del cuello.',
+    cue: 'Si pasas de 15 reps, sube el peso. Flexiona el tronco; no tires del cuello.',
     how: {
       setup: [
         'Polea alta con cuerda.',
@@ -1031,11 +1161,11 @@ const EXERCISES = {
   },
   elev_piernas: {
     g: ['abdomen'],
-    load: 'none', name: 'Elevación de rodillas', alt: 'colgado o en paralelas', muscle: 'Abdomen bajo',
+    load: 'none', name: 'Elevación de rodillas', alt: 'en la estación de fondos (paralelas)', muscle: 'Abdomen bajo',
     cue: 'Evita balancearte; elige la variante controlable.',
     how: {
       setup: [
-        'En paralelas: apóyate con los brazos estirados y los hombros abajo. Colgado: agarre al ancho de los hombros.',
+        'En paralelas: apóyate con los brazos estirados y los hombros abajo. Si cuelgas de una barra: agarre al ancho de los hombros.',
         'Cuerpo quieto y piernas colgando.',
       ],
       move: [
@@ -1125,28 +1255,107 @@ const EXERCISES = {
   },
 };
 
-// La rutina de HYH se arma con las respuestas del cuestionario (onboard.js).
-// Mientras esté vacía, la app muestra el cuestionario o la pantalla de espera.
-const DAYS = [];
+// Rutina de HYH (diseñada con su cuestionario del 14 dic 2026): 6 días, lunes a sábado; domingo descanso.
+// Prioridad: fuerza con básicos al inicio de cada sesión (pocas repeticiones, descanso largo),
+// luego glúteo y pierna; abdomen 3 veces; torso 3 días para fuerza y postura.
+// Sin peso muerto (no le gusta) y sin saltos ni impacto (molestia de tobillo).
+const DAYS = [
+  {
+    title: 'Pierna · sentadilla', focus: 'Fuerza · cuádriceps · femoral · abdomen',
+    items: [
+      { ex: 'sentadilla', sets: 4, reps: [5, 7], rest: '3 min', restSec: 180 },
+      { ex: 'prensa', sets: 3, reps: [8, 12], rest: '2 min', restSec: 120, cue: 'Pies a media altura o un poco arriba de la plataforma: el tobillo se dobla menos y trabaja más el glúteo.' },
+      { ex: 'ext_cuadriceps', sets: 3, reps: [10, 15], rest: '60–90 s', restSec: 75 },
+      { ex: 'curl_femoral', sets: 3, reps: [10, 12], rest: '90 s', restSec: 90 },
+      { ex: 'crunch_polea', sets: 3, reps: [10, 15], rest: '60 s', restSec: 60 },
+      { ex: 'plancha', sets: 2, reps: [30, 45], unit: 's', rest: '60 s', restSec: 60 },
+    ],
+  },
+  {
+    title: 'Torso · empuje', focus: 'Fuerza · pecho · espalda · hombro',
+    items: [
+      { ex: 'press_banca', sets: 4, reps: [5, 7], rest: '3 min', restSec: 180 },
+      { ex: 'remo_sentado', sets: 4, reps: [6, 8], rest: '2–3 min', restSec: 150 },
+      { ex: 'press_hombro', sets: 3, reps: [8, 10], rest: '2 min', restSec: 120, cue: 'Con mancuernas o en máquina. Baja hasta que las manos queden a la altura de las orejas.' },
+      { ex: 'elev_laterales', sets: 3, reps: [12, 15], rest: '60 s', restSec: 60 },
+      { ex: 'face_pull', sets: 3, reps: [12, 15], rest: '60 s', restSec: 60 },
+    ],
+    cardio: { ex: 'eliptica', text: 'Opcional: 15–20 min moderados al terminar', short: 'Elíptica opcional' },
+  },
+  {
+    title: 'Glúteo · hip thrust', focus: 'Fuerza de glúteo · femoral · abdomen',
+    items: [
+      { ex: 'hip_thrust', sets: 4, reps: [6, 8], rest: '2–3 min', restSec: 150 },
+      { ex: 'bulgara', sets: 3, reps: [8, 10], perSide: true, rest: '90 s', restSec: 90 },
+      { ex: 'curl_femoral', sets: 3, reps: [10, 12], rest: '90 s', restSec: 90 },
+      { ex: 'patada_polea', sets: 3, reps: [12, 15], perSide: true, rest: 'Sin descanso', restSec: 0, pair: true, cue: 'Deja la tobillera puesta: termina la patada y pasa directo a la abducción con la misma pierna.' },
+      { ex: 'abduccion_polea', sets: 3, reps: [12, 15], perSide: true, rest: '60 s', restSec: 60 },
+      { ex: 'elev_piernas', sets: 3, reps: [8, 12], rest: '60 s', restSec: 60 },
+    ],
+  },
+  {
+    title: 'Torso · tirón', focus: 'Fuerza · espalda · pecho · brazos',
+    items: [
+      { ex: 'jalon', sets: 4, reps: [6, 8], rest: '2–3 min', restSec: 150 },
+      { ex: 'press_plano', sets: 3, reps: [8, 10], rest: '2 min', restSec: 120 },
+      { ex: 'remo_polea_una', sets: 3, reps: [10, 12], perSide: true, rest: '60–90 s', restSec: 75 },
+      { ex: 'apertura_baja', sets: 3, reps: [12, 15], rest: '60 s', restSec: 60 },
+      { ex: 'lat_polea', sets: 3, reps: [12, 15], perSide: true, rest: '60 s', restSec: 60 },
+      { ex: 'curl_polea', sets: 3, reps: [10, 12], rest: 'Sin descanso', restSec: 0, pair: true },
+      { ex: 'ext_triceps', sets: 3, reps: [10, 15], rest: '60–90 s', restSec: 75 },
+    ],
+    cardio: { ex: 'bici', text: 'Opcional: 15–20 min moderados al terminar', short: 'Bici opcional' },
+  },
+  {
+    title: 'Pierna · hack', focus: 'Fuerza · cuádriceps · glúteo · femoral',
+    items: [
+      { ex: 'sentadilla_hack', sets: 4, reps: [6, 8], rest: '2–3 min', restSec: 150 },
+      { ex: 'hip_thrust', sets: 3, reps: [10, 12], rest: '90 s', restSec: 90, cue: 'Hoy más repeticiones: menos peso que el miércoles y pausa de 1 s arriba.' },
+      { ex: 'curl_femoral', sets: 4, reps: [10, 12], rest: '90 s', restSec: 90 },
+      { ex: 'ext_cuadriceps', sets: 3, reps: [12, 15], rest: '60–90 s', restSec: 75 },
+      { ex: 'abduccion_polea', sets: 3, reps: [15, 20], perSide: true, rest: '45 s', restSec: 45 },
+    ],
+  },
+  {
+    title: 'Torso + abdomen', focus: 'Pecho superior · espalda · hombro · core',
+    items: [
+      { ex: 'press_inclinado_barra', sets: 4, reps: [6, 8], rest: '2–3 min', restSec: 150 },
+      { ex: 'jalon_cerrado', sets: 3, reps: [8, 12], rest: '2 min', restSec: 120 },
+      { ex: 'remo_ancho', sets: 3, reps: [10, 12], rest: '90 s', restSec: 90 },
+      { ex: 'elev_laterales', sets: 3, reps: [12, 15], rest: '60 s', restSec: 60 },
+      { ex: 'curl_cuerda', sets: 2, reps: [10, 15], rest: 'Sin descanso', restSec: 0, pair: true },
+      { ex: 'ext_sobre_cabeza', sets: 2, reps: [10, 15], rest: '60 s', restSec: 60 },
+      { ex: 'crunch_polea', sets: 3, reps: [10, 15], rest: '60 s', restSec: 60 },
+      { ex: 'plancha', sets: 2, reps: [30, 45], unit: 's', rest: '60 s', restSec: 60 },
+    ],
+    cardio: { ex: 'eliptica', text: 'Opcional: 15–20 min moderados al terminar', short: 'Elíptica opcional' },
+  },
+];
+
+// subtítulo del Plan
+const PLAN_FOCUS = 'Fuerza primero · glúteo y pierna';
 
 // grupos para el volumen semanal (g en EXERCISES)
 const GROUPS = [
-  ['pecho', 'Pecho'], ['espalda', 'Espalda'], ['lateral', 'Hombro lateral'], ['posterior', 'Hombro posterior'],
-  ['biceps', 'Bíceps'], ['triceps', 'Tríceps'], ['abdomen', 'Abdomen'], ['pierna', 'Pierna'],
+  ['gluteo', 'Glúteo'], ['cuadriceps', 'Cuádriceps'], ['femoral', 'Femoral'], ['abdomen', 'Abdomen'],
+  ['espalda', 'Espalda'], ['pecho', 'Pecho'], ['hombro', 'Hombro'], ['brazos', 'Brazos'],
 ];
 const VOLUME_RANGE = [10, 20];
+const VOLUME_NOTE = 'La sentadilla, la hack y la prensa también trabajan glúteo, pero aquí cuentan solo para cuádriceps: el glúteo recibe más de lo que marca. Los remos también trabajan la parte de atrás del hombro.';
 
+// fila diaria opcional (no cuenta como serie)
+const EXTRA = { name: 'Caminata', text: '20–30 min a paso ligero, opcional' };
 
 const RULES = {
-  warmup: '5 min de cardio suave y 1–2 series ligeras del primer ejercicio. No cuentan como series efectivas.',
-  execution: 'Pocas series, pero duras. Las primeras con 1–2 repeticiones en reserva; la última hasta que ya no puedas sacar otra con buena técnica (con barra libre, deja 1 en reserva). Detén cualquier movimiento que cause dolor agudo.',
-  firstWeeks: 'Prioriza la técnica y deja 2–3 repeticiones posibles al final de cada serie.',
-  progression: 'Doble progresión: el rango es el mínimo, no un tope; si te salen más repeticiones, hazlas. Cuando completes el máximo del rango en todas las series con técnica limpia, sube el peso (unos 2.5 kg en los pesados, el siguiente disco en los aislados) y vuelve al rango bajo.',
-  drop: 'Desde la semana 3, en la última serie de laterales y curls: al terminar baja el peso un 25–30 % y sigue sin descansar hasta casi el fallo.',
+  warmup: '5 min de elíptica o bici suave y 2–3 series ligeras del primer ejercicio, subiendo el peso poco a poco. No cuentan como series efectivas.',
+  execution: 'El primer ejercicio de cada día es de fuerza: pocas repeticiones, peso alto y descanso largo; deja 1–2 repeticiones en reserva y, con barra, nunca llegues al fallo. En los demás, la última serie puede ir hasta que ya no puedas sacar otra con buena técnica. Detén cualquier movimiento que cause dolor agudo.',
+  firstWeeks: 'Escoge pesos con los que te sobren 2–3 repeticiones y aprende bien la sentadilla, el press de banca y el hip thrust. Anota todo: desde la semana 3 ya tienes con qué comparar.',
+  progression: 'Doble progresión: el rango es el mínimo, no un tope. Cuando completes el máximo del rango en todas las series con técnica limpia, sube el peso (unos 2.5 kg en barra, hack e hip thrust; el siguiente disco o mancuerna en los demás) y vuelve al mínimo del rango.',
   superset: 'Haz una serie de cada ejercicio seguidas, sin descanso entre ellas, y descansa al terminar las dos.',
-  stall: 'Si un ejercicio no mejora peso ni repeticiones en 2–3 semanas, revisa sueño y comida antes de cambiarlo. Si se estancan varios a la vez, quita 1 serie a cada aislado.',
-  deload: 'Cada 6–8 semanas, o si estás cansado todo el tiempo: una semana con la mitad de las series y el mismo peso.',
-  cardio: 'Elíptica 20 min moderados los días de torso; bici opcional el día de pierna. En la elíptica empuja con las piernas, no con los brazos.',
-  extra: 'En lugar de una meta de pasos: 10–15 min de cuerda o HIIT en casa la mayoría de los días (30 s fuerte, 30 s suave). Si un día no puedes, súmale 5–10 min a la elíptica.',
-  measure: 'Pésate 3–4 mañanas por semana y compara el promedio. Cintura cada 2 semanas, fotos cada mes con la misma luz.',
+  ankle: 'Nada de saltos ni cuerda. En la sentadilla, un disco delgado bajo los talones si el tobillo no da; en hack y prensa, pies un poco más arriba en la plataforma. Si algo molesta el tobillo, baja el rango o el peso y avisa para cambiar el ejercicio.',
+  stall: 'Si un ejercicio no mejora peso ni repeticiones en 2–3 semanas, revisa sueño y comida antes de cambiarlo. Si se estancan varios a la vez, toca una semana de descarga.',
+  deload: 'Cada 6–8 semanas, o si te sientes cansada todo el tiempo: una semana con la mitad de las series y el mismo peso.',
+  cardio: 'Opcional y sin impacto: 15–20 min de elíptica o bici a ritmo moderado al terminar los días de torso. En la elíptica empuja con las piernas, no con los brazos.',
+  extra: 'Caminar suma sin quitarte energía para la siguiente sesión: 20–30 min a paso ligero cuando puedas. Si el tobillo molesta, cámbialo por bici.',
+  measure: 'Tu fuerza se ve aquí mismo: los pesos de los básicos subiendo semana a semana. Para el cuerpo, cintura y cadera cada 2 semanas y fotos cada mes con la misma luz.',
 };

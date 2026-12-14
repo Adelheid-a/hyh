@@ -1,7 +1,8 @@
 // HYH — primera vez: cuestionario de una pregunta por pantalla.
 // Las respuestas se guardan en el teléfono y, con cuenta, en Supabase (tabla perfiles).
 // Con ellas Claude diseña la rutina y la publica en data.js; mientras DAYS esté vacío
-// la app muestra el cuestionario o la pantalla de espera.
+// la app muestra el cuestionario o la pantalla de espera. Con rutina, el cuestionario sigue
+// disponible desde Plan (#/resumen) para cambiar respuestas.
 
 const PERFIL_KEY = 'hyh.perfil';
 // este archivo carga antes que app.js: no usar su `screen` (aquí sería window.screen)
@@ -142,10 +143,12 @@ function answered(q) {
 // ---------- rutas ----------
 // #/hola · #/q/<n> · #/resumen · #/cuenta · #/espera
 // devuelve true si esta parte se encarga de la pantalla
+const hasRoutine = () => typeof DAYS !== 'undefined' && DAYS.length > 0;
 function onboardRoute() {
-  if (typeof DAYS !== 'undefined' && DAYS.length) { document.body.classList.remove('is-onb'); return false; }
-  document.body.classList.add('is-onb');
   const parts = location.hash.replace(/^#\/?/, '').split('/');
+  // con rutina, solo se quedan las pantallas para cambiar respuestas; lo demás es la app
+  if (hasRoutine() && parts[0] !== 'q' && parts[0] !== 'resumen') { document.body.classList.remove('is-onb'); return false; }
+  document.body.classList.add('is-onb');
   const qs = visibleQuestions();
   const hasSession = typeof sync !== 'undefined' && !!sync.session;
   const handoff = typeof handoffCode !== 'undefined' && handoffCode;
@@ -251,7 +254,7 @@ function renderQuestion(n, qs) {
   const auto = q.type === 'one';
   onbPaint(`
     <div class="topbar onb-top">
-      <a class="back" href="${n ? `#/q/${n - 1}` : '#/hola'}">${ONB_ICON.back}Atrás</a>
+      <a class="back" href="${n ? `#/q/${n - 1}` : hasRoutine() ? '#/resumen' : '#/hola'}">${ONB_ICON.back}Atrás</a>
       <span class="counter">${onbDots(qs.length, n)}${n + 1} de ${qs.length}</span>
     </div>
     <h1 class="onb-q">${q.title}</h1>
@@ -333,10 +336,10 @@ function renderReview(qs) {
   const open = qs.findIndex((q) => !answered(q));
   if (open >= 0) { location.replace(`#/q/${open}`); return; }
   sessionStorage.removeItem('hyh.edit');
-  const resend = perfil.sentAt !== undefined;
+  const resend = perfil.sentAt !== undefined || hasRoutine();
   onbPaint(`
     <div class="topbar onb-top">
-      <a class="back" href="${resend ? '#/espera' : `#/q/${qs.length - 1}`}">${ONB_ICON.back}${resend ? 'Volver' : 'Atrás'}</a>
+      <a class="back" href="${hasRoutine() ? '#/plan' : resend ? '#/espera' : `#/q/${qs.length - 1}`}">${ONB_ICON.back}${resend ? 'Volver' : 'Atrás'}</a>
     </div>
     <h1 class="onb-q">Revisa tus respuestas</h1>
     <p class="onb-help">Toca cualquiera para cambiarla.</p>
@@ -465,7 +468,10 @@ onbScreen.addEventListener('click', (e) => {
     savePerfil();
     if (typeof sync !== 'undefined' && sync.session) {
       if (typeof pushPerfil === 'function') pushPerfil();
-      location.hash = '#/espera';
+      location.hash = hasRoutine() ? '#/plan' : '#/espera';
+    } else if (hasRoutine()) {
+      // sin cuenta: se envían al entrar con tu correo desde Plan
+      location.hash = '#/plan';
     } else {
       location.hash = '#/cuenta';
     }

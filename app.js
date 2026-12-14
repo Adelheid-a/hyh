@@ -149,6 +149,8 @@ function trendChart(points) {
 
 // ---------- vistas ----------
 const screen = document.getElementById('screen');
+// días sin rutina = descanso (HYH entrena de lunes a sábado; solo el domingo descansa)
+const isRest = (i) => !DAYS[i];
 let selDay = todayIdx();
 let listScroll = 0;
 
@@ -161,7 +163,7 @@ function weekDate(i) {
 function daysStrip(active) {
   const t = todayIdx();
   return `<nav class="days" aria-label="Día de la semana">${DAY_SHORT.map((l, i) =>
-    `<button type="button" class="day${i === t ? ' is-today' : ''}${i >= 5 ? ' is-rest' : ''}" data-day="${i}" aria-current="${i === active}" aria-label="${DAY_NAMES[i]}${i === t ? ', hoy' : ''}">
+    `<button type="button" class="day${i === t ? ' is-today' : ''}${isRest(i) ? ' is-rest' : ''}" data-day="${i}" aria-current="${i === active}" aria-label="${DAY_NAMES[i]}${i === t ? ', hoy' : ''}">
       <span class="day__l">${l}</span><span class="day__n">${weekDate(i).getDate()}</span></button>`
   ).join('')}</nav>`;
 }
@@ -194,7 +196,7 @@ function renderToday(d) {
   selDay = d;
   const date = weekDate(d).toLocaleDateString('es-MX', { day: 'numeric', month: 'short' }).replace(/\./g, '');
   let html = daysStrip(d);
-  if (d >= 5) {
+  if (isRest(d)) {
     html += `<header class="head"><p class="head__date">${DAY_NAMES[d]} ${date}</p><h1>Descanso</h1><p class="focus">Paseo o movilidad</p></header>
       <div class="rest-day">
         ${weekDots()}
@@ -253,17 +255,18 @@ function renderToday(d) {
 // recorta cada figura al tamaño real de su dibujo (ver fitFigures en illus.js)
 const fitThumbs = () => fitFigures(screen);
 
-// fin de semana: un punto por día de entrenamiento de esta semana, lleno si entrenaste
+// día de descanso: un punto por día de entrenamiento de esta semana, lleno si entrenaste
 function weekDots() {
   let trained = 0, dots = '';
-  for (let k = 0; k < 5; k++) {
+  const n = DAYS.length;
+  for (let k = 0; k < n; k++) {
     const key = dateKey(weekDate(k));
     const day = state.log[key] || {};
     const did = Object.keys(day).some((ex) => Array.isArray(day[ex]) && day[ex].some((st) => st && st.done));
     if (did) trained++;
     dots += `<span class="wd${did ? ' is-done' : ''}"><i></i>${DAY_SHORT[k]}</span>`;
   }
-  return `<div class="weekdots" role="img" aria-label="Entrenaste ${trained} de 5 días esta semana">${dots}</div><p class="weekdots__sum"><b>${trained} de 5</b> días entrenados esta semana</p>`;
+  return `<div class="weekdots" style="--n:${n}" role="img" aria-label="Entrenaste ${trained} de ${n} días esta semana">${dots}</div><p class="weekdots__sum"><b>${trained} de ${n}</b> días entrenados esta semana</p>`;
 }
 
 function checkRow(key, thumb, name, rx, i) {
@@ -273,8 +276,8 @@ function checkRow(key, thumb, name, rx, i) {
       <button type="button" class="check" data-toggle="${key}" aria-pressed="${on}" aria-label="Marcar ${name.toLowerCase()} como hecha">${ICON.check}</button>
     </div></li>`;
 }
-// cardio extra en casa (cuerda o HIIT) en lugar de una meta de pasos
-const extraRow = (i = 0) => checkRow('_extra', `<span class="thumb thumb--plain">${ICON.steps}</span>`, 'Cardio extra', '10–15 min de cuerda o HIIT en casa', i);
+// actividad extra del día, opcional (EXTRA en data.js: caminata, sin impacto)
+const extraRow = (i = 0) => checkRow('_extra', `<span class="thumb thumb--plain">${ICON.steps}</span>`, EXTRA.name, EXTRA.text, i);
 
 // barra de ejercicios del detalle: hechos llenos, el actual con anillo
 function exRail(day, i) {
@@ -420,14 +423,14 @@ function renderPlan() {
   const t = todayIdx();
   const wk = weekNum();
   let html = `<div class="plan view">
-    <header class="head"><h1>Plan</h1><p class="focus">Prioridad torso · semana ${wk}${state.deload ? ' · descarga' : ''}</p></header>
+    <header class="head"><h1>Plan</h1><p class="focus">${PLAN_FOCUS} · semana ${wk}${state.deload ? ' · descarga' : ''}</p></header>
     <h2 class="section-h">Tu semana</h2>
     <ul class="week">${DAYS.map((day, i) => `<li class="${i === t ? 'is-today' : ''}"><a href="#/hoy/${i}">
         <span class="d">${DAY_SHORT[i]}</span>
         <span class="t">${day.title}<small>${day.focus}</small></span>
         <span class="b">${totalSets(day)} series<small>≈ ${estMinutes(day)} min</small></span>
       </a></li>`).join('')}
-      <li class="${t >= 5 ? 'is-today' : ''}"><a href="#/hoy/5"><span class="d">S·D</span><span class="t">Descanso<small>Paseo o movilidad</small></span><span class="b">—</span></a></li>
+      ${DAYS.length < 7 ? `<li class="${isRest(t) ? 'is-today' : ''}"><a href="#/hoy/${DAYS.length}"><span class="d">${DAY_SHORT.slice(DAYS.length).join('·')}</span><span class="t">Descanso<small>Paseo o movilidad</small></span><span class="b">—</span></a></li>` : ''}
     </ul>
 
     <h2 class="section-h">Series por semana</h2>
@@ -439,23 +442,29 @@ function renderPlan() {
       <div><dt>Ejecución</dt><dd>${RULES.execution}</dd></div>
       <div><dt>Semanas 1–2</dt><dd>${RULES.firstWeeks}</dd></div>
       <div><dt>Progresión</dt><dd>${RULES.progression}</dd></div>
-      <div><dt>Drop set</dt><dd>${RULES.drop}</dd></div>
+      ${RULES.drop ? `<div><dt>Drop set</dt><dd>${RULES.drop}</dd></div>` : ''}
       <div><dt>Superserie</dt><dd>${RULES.superset}</dd></div>
+      ${RULES.ankle ? `<div><dt>Tobillo</dt><dd>${RULES.ankle}</dd></div>` : ''}
       <div><dt>Estancamiento</dt><dd>${RULES.stall}</dd></div>
       <div><dt>Descarga</dt><dd>${RULES.deload}</dd></div>
       <div><dt>Cardio</dt><dd>${RULES.cardio}</dd></div>
-      <div><dt>Cardio extra</dt><dd>${RULES.extra}</dd></div>
+      <div><dt>${EXTRA.name}</dt><dd>${RULES.extra}</dd></div>
       <div><dt>Cómo medir</dt><dd>${RULES.measure}</dd></div>
     </dl>
 
     <h2 class="section-h">Ajustes</h2>
     <div class="settings">
       <label class="setting"><p>Empecé el<small>Con esto se cuentan las semanas</small></p><input type="date" id="startDate" value="${state.start}" max="${todayKey()}"></label>
-      <div class="setting"><p>Semana de descarga<small>${state.deload ? 'Activa: la mitad de las series. Apágala al terminar la semana.' : wk >= 7 ? `Vas en la semana ${wk}: toca una pronto.` : 'Cada 6–8 semanas, o si estás muy cansado.'}</small></p>
+      <div class="setting"><p>Semana de descarga<small>${state.deload ? 'Activa: la mitad de las series. Apágala al terminar la semana.' : wk >= 7 ? `Vas en la semana ${wk}: toca una pronto.` : 'Cada 6–8 semanas, o si te sientes muy cansada.'}</small></p>
         <button type="button" class="switch" role="switch" id="deload" aria-checked="${!!state.deload}" aria-label="Semana de descarga"></button></div>
     </div>
 
     ${typeof syncSection === 'function' ? syncSection() : ''}
+
+    <h2 class="section-h">Tus respuestas</h2>
+    <div class="settings">
+      <a class="setting" href="#/resumen"><p>Cambiar mis respuestas<small>Si cambias algo, avisa para ajustar tu rutina</small></p>${ICON.next}</a>
+    </div>
 
     <h2 class="section-h">Respaldo</h2>
     <p class="fine">${typeof sync !== 'undefined' && sync.session
@@ -480,7 +489,7 @@ function volumeChart() {
   const [lo, hi] = VOLUME_RANGE;
   return `<ul class="vol" style="--lo:${pct(lo)};--hi:${pct(hi)}">${GROUPS.map(([k, label]) =>
     `<li><span>${label}</span><span class="vol__bar${(vol[k] || 0) < lo || (vol[k] || 0) > hi ? ' is-out' : ''}"><i style="--v:${pct(vol[k] || 0)}"></i></span><b>${vol[k] || 0}</b></li>`).join('')}</ul>
-    <p class="fine">La banda marca ${lo}–${hi} series a la semana, el rango que se recomienda para hacer crecer un músculo. El hombro posterior también trabaja en todos los remos, y la pierna va abajo a propósito: es solo para mantener.</p>`;
+    <p class="fine">La banda marca ${lo}–${hi} series a la semana por grupo, el rango que se recomienda para ganar músculo y fuerza. ${VOLUME_NOTE}</p>`;
 }
 
 function paint(html, cls) {
@@ -491,9 +500,10 @@ function paint(html, cls) {
 function route() {
   if (typeof onboardRoute === 'function' && onboardRoute()) return;
   const parts = location.hash.replace(/^#\/?/, '').split('/');
-  const tab = parts[0] === 'plan' ? 'plan' : 'hoy';
+  const tab = parts[0] === 'plan' || parts[0] === 'comida' ? parts[0] : 'hoy';
   document.querySelectorAll('.tab').forEach((a) => a.setAttribute('aria-current', a.dataset.tab === tab ? 'page' : 'false'));
   if (parts[0] === 'plan') return renderPlan();
+  if (parts[0] === 'comida') return renderFood();
   if (parts[0] === 'ej') return renderExercise(clampDay(parts[1]), Math.max(0, parseInt(parts[2], 10) || 0));
   const d = parts[1] != null && parts[1] !== '' ? clampDay(parts[1]) : selDay;
   renderToday(d);

@@ -22,6 +22,41 @@ const LIGHT = [-0.55, -0.83];
 const LEN = { torso: 64, neck: 24, ua: 36, fa: 32, th: 46, sh: 46, ft: 15 };
 const FLOOR = 266;
 
+// HYH usa la figura de mujer en todas las poses ('f'); 'm' es la figura original de Rutina.
+// Mismo esqueleto (LEN): solo cambian los volúmenes y el cabello.
+const FIGURE = 'f';
+const BODY = FIGURE === 'f' ? {
+  head: 14, neck: 6,
+  arm: [8.6, 5.4, 5.6, 3.9, 4.5, 1.6, 1.2],      // brazo r1 r2, antebrazo r1 r2, mano, abultado brazo/antebrazo
+  thigh: [13.5, 7.8], shin: [7.4, 4.4],
+  // perfil del torso: [s, frente, espalda]; cintura marcada y busto discreto
+  prof: [[-0.06, 15, 17.5], [0.3, 11, 11], [0.56, 14.5, 13.5], [0.7, 18, 14.5], [0.86, 15.5, 14], [1.04, 10.5, 10.5]],
+  // short: glúteo redondeado hacia atrás
+  band: [[0.2, -12.5], [0.04, -19.5], [-0.1, -17], [-0.16, 0], [-0.04, 15.5], [0.18, 12]],
+  shortsTh: [16, 13.5],
+  ponytail: true,
+  // de frente: hombros más estrechos, cintura marcada, cadera ancha
+  shW: 22, hipW: 13, legR: 13,
+  trap: [[-8, -9], [-21, 1]],
+  torso: [[-12, -3], [-22, 4], [-23, 22], [-16.5, 'w'], [-25, 'h']],
+  shorts: [[-22, -6], [-31, 10], [-31, 36], [-3, 38]],
+  headR: [13, 15], hairArc: [190, 350],
+} : {
+  head: 15, neck: 7,
+  arm: [10, 6.2, 6.4, 4.4, 5, 2.4, 1.4],
+  thigh: [13, 8], shin: [8, 4.8],
+  prof: [[-0.04, 15, 16], [0.3, 13, 13], [0.62, 17, 16.5], [0.84, 19.5, 15.5], [1.04, 12, 12]],
+  band: [[0.16, -14], [-0.04, -16.5], [-0.13, 0], [-0.04, 15.5], [0.16, 13.5]],
+  shortsTh: [15, 13],
+  ponytail: false,
+  shW: 25, hipW: 11, legR: 12.5,
+  trap: [[-9, -9], [-24, 1]],
+  torso: [[-13, -3], [-26, 4], [-29, 24], [-21, 'w'], [-24, 'h']],
+  shorts: [[-25, -4], [-29, 36], [-29, 36], [-3, 38]],
+  headR: [14, 16], hairArc: [204, 336],
+};
+const HAIR = ['#020203', '#0a0b0c', '#2a2c30'];
+
 const rad = (a) => (a * Math.PI) / 180;
 const at = (p, a, l) => [p[0] + l * Math.cos(rad(a)), p[1] + l * Math.sin(rad(a))];
 const lerp = (p, q, t) => [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t];
@@ -99,17 +134,28 @@ function hair(c, r, a1, a2) {
   const p1 = at(c, a1, r), p2 = at(c, a2, r);
   return `<path d="M${pt(p1)}A${r} ${r} 0 ${a2 - a1 > 180 ? 1 : 0} 1 ${pt(p2)}Z" fill="${C.hair}"/>`;
 }
+// coleta: cuelga de la parte de atrás de la cabeza; acostada, se apoya hacia arriba de la cabeza
+function ponytail(c, headA, r) {
+  const back = at([0, 0], headA - 90, 1);
+  const root = at(c, headA - 52, r * 0.92);
+  let u = unit([0, 0], add(back, [0, 1.15]));
+  if (back[1] > 0.6) u = unit([0, 0], add(at([0, 0], headA, 1), [0, 0.35]));
+  const tip = add(root, u, 25);
+  return capsule(root, lerp(root, tip, 0.55), 5.2, 4.6, HAIR) + capsule(lerp(root, tip, 0.5), tip, 4.6, 2.2, HAIR) + ball(root, 3.4, HAIR);
+}
 function headSide(c, headA) {
-  return ball(c, 15, TONE.skin) + hair(c, 15.6, headA + 252, headA + 392);
+  const r = BODY.head;
+  return (BODY.ponytail ? ponytail(c, headA, r) : '') + ball(c, r, TONE.skin) + hair(c, r + 0.6, headA + (BODY.ponytail ? 236 : 252), headA + 392);
 }
 function arm3(J3, tone) {
   const [s, e, w] = J3;
+  const [a1, a2, f1, f2, hr, bu, bf] = BODY.arm;
   const hand = at(w, Math.atan2(w[1] - e[1], w[0] - e[0]) * 180 / Math.PI, 4);
-  return capsule(s, e, 10, 6.2, tone, 2.4, 1.6) + capsule(e, w, 6.4, 4.4, tone, 1.4, 0.6) + ball(hand, 5, tone);
+  return capsule(s, e, a1, a2, tone, bu, bu * 0.66) + capsule(e, w, f1, f2, tone, bf, 0.6) + ball(hand, hr, tone);
 }
 function leg3(J3, toe, tone, shoe) {
   const [h, k, a] = J3;
-  return capsule(h, k, 13, 8, tone, 2.4, 1) + capsule(k, a, 8, 4.8, tone, 0.4, 2.6) + capsule(a, toe, 5.6, 4.6, shoe);
+  return capsule(h, k, BODY.thigh[0], BODY.thigh[1], tone, 2.4, 1) + capsule(k, a, BODY.shin[0], BODY.shin[1], tone, 0.4, 2.6) + capsule(a, toe, 5.6, 4.6, shoe);
 }
 
 // figura de perfil (el frente del cuerpo queda a +90° del eje cadera→hombro)
@@ -140,16 +186,17 @@ function side(p) {
   // lado lejano
   out.push(arm3(armF, TONE.skinFar));
   if (p.farItem) out.push(p.farItem(armF[2], J));
-  out.push(leg3(legF, toeF, TONE.skinFar, TONE.shoeFar), capsule(legF[0], lerp(legF[0], legF[1], 0.5), 14.5, 12.5, TONE.shortsFar));
+  const [sT1, sT2] = BODY.shortsTh;
+  out.push(leg3(legF, toeF, TONE.skinFar, TONE.shoeFar), capsule(legF[0], lerp(legF[0], legF[1], 0.5), sT1 - 0.5, sT2 - 0.5, TONE.shortsFar));
   // cuello y torso (playera sin mangas)
-  out.push(capsule(sh, at(sh, headA, 16), 7, 6.5, TONE.skin));
-  const prof = [[-0.04, 15, 16], [0.3, 13, 13], [0.62, 17, 16.5], [0.84, 19.5, 15.5], [1.04, 12, 12]];
+  out.push(capsule(sh, at(sh, headA, 16), BODY.neck, BODY.neck - 0.5, TONE.skin));
+  const prof = BODY.prof;
   const torso = [add(hip, d, -LEN.torso * 0.12), ...prof.map(([s, , b]) => L(s, -b)), add(sh, d, 9), ...prof.slice().reverse().map(([s, fr]) => L(s, fr))];
   out.push(`<path d="${smooth(torso)}" fill="${cyl(lerp(hip, sh, 0.5), n, 20, TONE.shirt)}"/>`);
   // pierna cercana y short
   out.push(leg3(leg, toe, TONE.skin, TONE.shoe));
-  const band = [L(0.16, -14), L(-0.04, -16.5), add(hip, d, -LEN.torso * 0.13), L(-0.04, 15.5), L(0.16, 13.5)];
-  out.push(`<path d="${smooth(band)}" fill="${cyl(hip, n, 17, TONE.shorts)}"/>`, capsule(leg[0], lerp(leg[0], leg[1], 0.52), 15, 13, TONE.shorts));
+  const band = BODY.band.map(([s, k]) => (k ? L(s, k) : add(hip, d, LEN.torso * s)));
+  out.push(`<path d="${smooth(band)}" fill="${cyl(hip, n, 18, TONE.shorts)}"/>`, capsule(leg[0], lerp(leg[0], leg[1], 0.52), sT1, sT2, TONE.shorts));
   if (p.mid) out.push(p.mid(J));
   out.push(headSide(head, headA));
   // brazo cercano
@@ -164,36 +211,44 @@ function front(p) {
   const cx = p.cx || 200, shY = p.shY, hipY = p.hipY;
   const mirrorA = (a) => 180 - a;
   const out = [];
-  const shL = [cx - 25, shY + 4], shR = [cx + 25, shY + 4];
-  const hipL = [cx - 11, hipY + 24], hipR = [cx + 11, hipY + 24];
+  const B = BODY;
+  const shL = [cx - B.shW, shY + 4], shR = [cx + B.shW, shY + 4];
+  const hipL = [cx - B.hipW, hipY + 24], hipR = [cx + B.hipW, hipY + 24];
   const armL = limb(shL, p.arm, p.uaLen || LEN.ua, LEN.fa);
   const armR = limb(shR, p.armR || (p.arm.to ? { to: [2 * cx - p.arm.to[0], p.arm.to[1]], bend: -(p.arm.bend || 1) } : { a: mirrorA(p.arm.a), b: mirrorA(p.arm.b) }), p.uaLen || LEN.ua, LEN.fa);
   const thLen = p.thLen || LEN.th;
   const legL = limb(hipL, p.leg, thLen, LEN.sh);
-  const legR = limb(hipR, { a: mirrorA(p.leg.a), b: mirrorA(p.leg.b) }, thLen, LEN.sh);
+  const legR = limb(hipR, p.legR || { a: mirrorA(p.leg.a), b: mirrorA(p.leg.b) }, thLen, LEN.sh);
   const head = [cx, shY - 24 + (p.headDy || 0)];
   const J = { cx, shY, hipY, armL, armR, legL, legR, head };
   if (p.back) out.push(p.back(J));
+  // coleta: asoma detrás de la cabeza, hacia un lado
+  if (B.ponytail) out.push(capsule([cx + 4, head[1] - 4], [cx + 13, head[1] + 24], 5.4, 2.4, HAIR));
   // piernas
   for (const leg of [legL, legR]) {
-    out.push(capsule(leg[0], leg[1], 12.5, 8, TONE.skin, 1.6, 1.6), capsule(leg[1], leg[2], 8, 4.8, TONE.skin, 1.6, 1.6));
+    out.push(capsule(leg[0], leg[1], B.legR, 8, TONE.skin, 1.6, 1.6), capsule(leg[1], leg[2], B.shin[0] + 0.4, B.shin[1], TONE.skin, 1.6, 1.6));
     const sc = [leg[2][0], leg[2][1] + 4];
     out.push(`<ellipse cx="${f(sc[0])}" cy="${f(sc[1])}" rx="11" ry="6" fill="${sph(sc, 11, TONE.shoe)}"/>`);
   }
-  // short
-  const sp = [[cx - 25, hipY - 4], [cx + 25, hipY - 4], [cx + 29, hipY + 36], [cx + 3, hipY + 38], [cx, hipY + 22], [cx - 3, hipY + 38], [cx - 29, hipY + 36]];
-  out.push(`<path d="M${sp.map(pt).join('L')}Z" fill="${cyl([cx, hipY + 16], [1, 0], 30, TONE.shorts)}" stroke-linejoin="round"/>`);
+  // short (espejo de los puntos del lado izquierdo)
+  const half = B.shorts.map(([x, y]) => [cx + x, hipY + y]);
+  const sp = [...half, [cx, hipY + 22], ...half.slice().reverse().map(([x, y]) => [2 * cx - x, y])];
+  out.push(`<path d="M${sp.map(pt).join('L')}Z" fill="${cyl([cx, hipY + 16], [1, 0], 32, TONE.shorts)}" stroke-linejoin="round"/>`);
   if (p.mid) out.push(p.mid(J));
-  // cuello, trapecio y torso en V
-  out.push(capsule([cx, shY - 16], [cx, shY + 4], 7, 7.5, TONE.skin));
-  out.push(`<path d="${smooth([[cx - 9, shY - 9], [cx - 24, shY + 1], [cx + 24, shY + 1], [cx + 9, shY - 9]])}" fill="${cyl([cx, shY], [1, 0], 26, TONE.skin)}"/>`);
-  const tp = [[cx - 13, shY - 3], [cx - 26, shY + 4], [cx - 29, shY + 24], [cx - 21, hipY - 8], [cx - 24, hipY + 2], [cx + 24, hipY + 2], [cx + 21, hipY - 8], [cx + 29, shY + 24], [cx + 26, shY + 4], [cx + 13, shY - 3], [cx, shY + 7]];
+  // cuello, trapecio y torso (cintura marcada en la figura de mujer)
+  out.push(capsule([cx, shY - 16], [cx, shY + 4], B.neck, B.neck + 0.5, TONE.skin));
+  const [t1, t2] = B.trap;
+  out.push(`<path d="${smooth([[cx + t1[0], shY + t1[1]], [cx + t2[0], shY + t2[1]], [cx - t2[0], shY + t2[1]], [cx - t1[0], shY + t1[1]]])}" fill="${cyl([cx, shY], [1, 0], 26, TONE.skin)}"/>`);
+  const ty = (y) => (y === 'w' ? hipY - 16 + (FIGURE === 'f' ? 0 : 8) : y === 'h' ? hipY + 2 : shY + y);
+  const left = B.torso.map(([x, y]) => [cx + x, ty(y)]);
+  const tp = [...left, ...left.slice().reverse().map(([x, y]) => [2 * cx - x, y]), [cx, shY + 7]];
   out.push(`<path d="${smooth(tp)}" fill="${cyl([cx, (shY + hipY) / 2], [1, 0], 30, TONE.shirt)}"/>`);
   // brazos
   for (const arm of [armL, armR]) out.push(arm3(arm, TONE.skin));
   if (p.item) out.push(p.item(armL[2], J) + p.item(armR[2], J));
   // cabeza
-  out.push(`<ellipse cx="${cx}" cy="${f(head[1])}" rx="14" ry="16" fill="${sph(head, 16, TONE.skin)}"/>`, hair(head, 16.2, 204, 336));
+  const [rx, ry] = B.headR;
+  out.push(`<ellipse cx="${cx}" cy="${f(head[1])}" rx="${rx}" ry="${ry}" fill="${sph(head, ry, TONE.skin)}"/>`, hair(head, ry + 0.2, B.hairArc[0], B.hairArc[1]));
   if (p.front) out.push(p.front(J));
   return { svg: out.join(''), J };
 }
@@ -287,7 +342,7 @@ const POSES = {
   },
 
   press_plano(ph, v) {
-    const a = v({ a: 100, b: -80 }, { a: -90, b: -90 });
+    const a = v({ a: 72, b: -76 }, { a: -88, b: -90 });
     const { svg, J } = side({
       hip: [236, 212], torso: 180, headA: 180, facing: -1,
       arm: a, farArm: a, farShift: [4, -3],
@@ -303,7 +358,7 @@ const POSES = {
     const hip = [176, 206];
     const { svg, J } = side({
       hip, torso: -150, headA: -160,
-      arm: v({ a: 118, b: -72 }, { a: -68, b: -74 }),
+      arm: v({ a: 96, b: -58 }, { a: -68, b: -74 }),
       leg: { a: 15, b: 95 },
       back: () => post([70, FLOOR], [70, 36], TONE.frame) + bar([70, 110], [92, 110]) + bench(hip, -150, 22),
       item: (h) => bbEnd(h),
@@ -462,12 +517,12 @@ const POSES = {
   face_pull(ph, v) {
     const { svg, J } = side({
       hip: [176, 172], torso: -92,
-      arm: v({ a: -4, b: -6 }, { a: 190, b: -28 }),
+      arm: v({ a: -24, b: -26 }, { a: 190, b: -34 }),
       leg: { a: 94, b: 88 },
       back: () => post([334, FLOOR], [334, 40]),
       item: (h) => grip(h),
     });
-    return cable(J.arm[2], [322, 92]) + pulley([324, 92]) + svg +
+    return cable(J.arm[2], [322, 46]) + pulley([324, 44]) + svg +
       (ph ? moveLine([290, 52], [234, 52]) + mark([J.sh[0] - 8, J.sh[1] + 2]) : '');
   },
 
@@ -528,7 +583,7 @@ const POSES = {
     });
     const el = J.arm[1];
     const tri = lerp(J.arm[0], J.arm[1], 0.5);
-    return pulley([88, 104]) + cable(J.arm[2], [92, 104]) + svg +
+    return pulley([88, 250]) + cable(J.arm[2], [92, 248]) + svg +
       (ph ? moveArc(el, 48, 205, 330) + mark([tri[0] - 7, tri[1] + 2]) : '');
   },
 
@@ -738,6 +793,105 @@ const POSES = {
       mid: () => beam(crank, pedal, 5, TONE.metal) + ball(crank, 7, TONE.metal),
     });
     return svg + (ph ? mark([206, 172]) : '');
+  },
+
+  // ---------- poses de HYH
+  sentadilla(ph, v) {
+    // barra en la espalda alta, dentro del rack con seguros; inicio abajo, final de pie
+    const t = v(-58, -84);
+    const hip = v([182, 226], [204, 172]);
+    const sh = at(hip, t, LEN.torso);
+    const barP = add(at(sh, t + 180, 13), at([0, 0], t - 90, 17));
+    const { svg, J } = side({
+      hip, torso: t, headA: v(-70, -86),
+      arm: { to: add(barP, at([0, 0], t + 90, 4)), bend: -1 },
+      leg: v({ a: -8, b: 122 }, { a: 96, b: 88 }), farShift: [-4, -3],
+      back: () => post([118, FLOOR], [118, 34]) + post([300, FLOOR], [300, 34]) + beam([112, 38], [306, 38], 8) +
+        beam([104, 200], [314, 200], 7, TONE.metalFar) + bbEnd(barP),
+    });
+    const quad = lerp(J.leg[0], J.leg[1], 0.5);
+    return svg + (ph ? moveLine([258, 196], [258, 140]) + mark(add(quad, at([0, 0], 0, 9))) : '');
+  },
+
+  sentadilla_hack(ph, v) {
+    // respaldo inclinado sobre rieles; los hombros bajo las almohadillas, pies a media plataforma
+    const t = -112;
+    const ankle = [246, 244];
+    const rail = at([0, 0], t, 1);
+    const hip = v(add([196, 172], rail, -44), [196, 172]);
+    const { svg, J } = side({
+      hip, torso: t, headA: -104,
+      arm: ({ hip: h }) => ({ to: add(at(h, t, 22), at([0, 0], t + 90, 20)), bend: 1 }),
+      leg: { to: ankle, bend: -1, ft: -24 }, farShift: [-4, -3],
+      back: () => {
+        const off = at([0, 0], t - 90, 24);
+        const r0 = add([226, FLOOR - 6], off, 0.4), r1 = add(r0, rail, 230);
+        const padA = add(add(hip, off), rail, -6), padB = add(padA, rail, LEN.torso + 16);
+        const hA = add(at(hip, t, 22), at([0, 0], t + 90, 20));
+        return beam(r0, r1, 9) + beam([r1[0], r1[1]], [r1[0], FLOOR], 8) + beam(add(hA, at([0, 0], t - 90, 30)), hA, 6, TONE.metal) + beam([150, FLOOR - 3], [296, FLOOR - 3], 7) +
+          beam([224, 262], [278, 238], 9, TONE.metal) + pad(padA, padB);
+      },
+      front: (J) => ball(add(at(J.sh, t, 2), at([0, 0], t + 90, 3)), 8.5, TONE.pad),
+    });
+    const quad = lerp(J.leg[0], J.leg[1], 0.5);
+    return svg + (ph ? moveLine([150, 220], add([150, 220], rail, 48)) + mark(add(quad, [2, -9])) : '');
+  },
+
+  bulgara(ph, v) {
+    // pie de atrás sobre el banco, mancuernas a los costados; inicio abajo, final arriba
+    const hip = v([182, 206], [204, 176]);
+    const t = v(-78, -84);
+    const { svg, J } = side({
+      hip, torso: t, headA: t,
+      arm: { a: 94, b: 91 }, farArm: { a: 94, b: 91 },
+      leg: { to: [236, 262], bend: -1, ft: 0 },
+      farLeg: { to: [132, 218], bend: 1, ft: 168 },
+      back: () => flatBench(78, 156, 230),
+      item: (h) => dbSide(h, 0), farItem: (h) => dbSide(h, 0, true),
+    });
+    return svg + (ph ? moveLine([270, 214], [270, 170]) + mark(add(J.hip, at([0, 0], t - 90, 13))) : '');
+  },
+
+  patada_polea(ph, v) {
+    // de frente a la torre, torso inclinado; la pierna cercana patea hacia atrás con tobillera
+    const hip = [196, 168], t = -56;
+    const leg = v({ a: 98, b: 102, ft: 0 }, { a: 136, b: 128, ft: 40 });
+    const { svg, J } = side({
+      hip, torso: t, headA: -44,
+      arm: { to: [282, 110], bend: 1 },
+      leg, farLeg: { a: 86, b: 94 }, farShift: [-3, -3],
+      back: () => tower(300, 34, 1),
+    });
+    const ank = J.leg[2];
+    return pulley([288, 252]) + cable(ank, [284, 250]) + svg + ball(ank, 5, TONE.pad) + grip([282, 110]) +
+      (ph ? moveArc(J.hip, 96, 104, 140) + mark(add(J.hip, at([0, 0], t - 90, 14))) : '');
+  },
+
+  abduccion_polea(ph, v) {
+    // de frente; la polea baja está del lado izquierdo y la pierna derecha abre hacia afuera
+    const { svg, J } = front({
+      cx: 184, shY: 100, hipY: 164,
+      arm: { to: [104, 142], bend: 1 }, armR: { to: [212, 190], bend: -1 },
+      leg: { a: 92, b: 90 }, legR: v({ a: 96, b: 94 }, { a: 64, b: 64 }),
+      back: () => tower(76, 34, -1),
+    });
+    const ank = J.legR[2];
+    return pulley([90, 252]) + svg + cable([94, 250], ank) + ball(ank, 5, TONE.pad) + grip([104, 142]) +
+      (ph ? moveArc(J.legR[0], 92, 96, 66) + mark([J.legR[0][0] + 12, J.legR[0][1] - 10]) : '');
+  },
+
+  press_banca(ph, v) {
+    // como el press plano, con barra y los soportes del banco detrás de la cabeza
+    const a = v({ a: 72, b: -76 }, { a: -88, b: -90 });
+    const { svg, J } = side({
+      hip: [236, 212], torso: 180, headA: 180, facing: -1,
+      arm: a, farArm: a, farShift: [4, -3],
+      leg: { a: 0, b: 90, ft: 0 },
+      back: () => post([140, FLOOR], [140, 118]) + bar([140, 136], [164, 136]) + flatBench(116, 266, 234),
+      item: (h) => bbEnd(h),
+    });
+    const chest = [J.sh[0] + 20, J.sh[1] - 12];
+    return svg + (ph ? moveLine([122, 186], [122, 142]) + mark(chest) : '');
   },
 };
 
