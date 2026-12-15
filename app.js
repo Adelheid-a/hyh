@@ -175,8 +175,8 @@ function pips(total, done, nextIdx) {
 }
 
 // la sesión completa como una línea de puntos: un grupo por ejercicio, un punto por serie
-function sessionRail(day) {
-  let all = 0, done = 0, cur = false;
+function sessionRail(day, key) {
+  let all = 0, done = 0, cur = false, n = 0;
   const groups = day.items.map((it) => {
     const total = setsFor(it), d = Math.min(doneCount(it), total);
     all += total; done += d;
@@ -184,11 +184,19 @@ function sessionRail(day) {
     for (let k = 0; k < total; k++) {
       const next = !cur && k === d && d < total;
       if (next) cur = true;
-      g += `<i class="pip${k < d ? ' is-done' : ''}${next ? ' is-next' : ''}"></i>`;
+      g += `<i class="pip${k < d ? ' is-done' : ''}${next ? ' is-next' : ''}" style="--k:${n++}"></i>`;
     }
     return `<span class="srail__g">${g}</span>`;
   }).join('');
-  return `<div class="srail" role="img" aria-label="${done} de ${all} series hechas"><span class="srail__dots">${groups}</span><span class="srail__n"><b>${done}</b>/${all}</span></div>`;
+  const final = all > 0 && done >= all;
+  // el tablero se enciende una sola vez al cerrar el día
+  let party = false;
+  if (final) {
+    const fk = 'final:' + location.pathname + key;
+    try { party = !sessionStorage.getItem(fk); sessionStorage.setItem(fk, '1'); } catch (e) {}
+  }
+  const lbl = final ? '<b>Día completo</b>' : `<b>Series</b> · faltan ${all - done}`;
+  return `<div class="board${final ? ' is-final' : ''}${party ? ' is-celebrating' : ''}" role="img" aria-label="${done} de ${all} series hechas"><span class="board__score">${done}<small>/${all}</small></span><span class="board__lbl">${lbl}</span><span class="srail__dots">${groups}</span></div>`;
 }
 
 function renderToday(d) {
@@ -197,7 +205,7 @@ function renderToday(d) {
   const date = weekDate(d).toLocaleDateString('es-MX', { day: 'numeric', month: 'short' }).replace(/\./g, '');
   let html = daysStrip(d);
   if (isRest(d)) {
-    html += `<header class="head"><p class="head__date">${DAY_NAMES[d]} ${date}</p><h1>Descanso</h1><p class="focus">Paseo o movilidad</p></header>
+    html += `<header class="head"><h1>Descanso</h1><p class="focus">Paseo o movilidad</p><p class="head__spec"><span>${DAY_NAMES[d]} ${date}</span></p></header>
       <div class="rest-day">
         ${weekDots()}
         <p>Recuperación. Procura dormir 7–9 horas y beber agua regularmente.</p>
@@ -210,11 +218,10 @@ function renderToday(d) {
   const day = DAYS[d];
   const wk = weekNum();
   html += `<header class="head">
-      <p class="head__date">${DAY_NAMES[d]} ${date}</p>
       <h1>${day.title}</h1>
       <p class="focus">${day.focus}</p>
-      <p class="head__spec"><span>Semana ${wk}${state.deload ? ' · descarga' : ''}</span><span>${day.items.length} ejercicios</span><span>≈ ${estMinutes(day)} min</span></p>
-      ${sessionRail(day)}
+      <p class="head__spec"><span>${DAY_NAMES[d]} ${date}</span><span>Semana ${wk}${state.deload ? ' · descarga' : ''}</span><span>${day.items.length} ejercicios</span><span>≈ ${estMinutes(day)} min</span></p>
+      ${sessionRail(day, dateKey(weekDate(d)))}
     </header>`;
   html += `<details class="note">
       <summary>Antes de empezar ${ICON.chevron}</summary>

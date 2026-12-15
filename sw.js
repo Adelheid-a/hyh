@@ -1,10 +1,11 @@
 // HYH: guarda los archivos para que la app abra sin internet.
 // Con red, siempre pide la versión nueva (así la rutina llega en cuanto se publica);
 // sin red o con señal muy lenta, usa la copia guardada.
-const CACHE = 'hyh-v2';
+const CACHE = 'hyh-v3';
 const FILES = [
   './', 'index.html', 'styles.css', 'onboard.js', 'app.js', 'data.js', 'illus.js', 'sync.js', 'comida.js', 'manifest.webmanifest',
   'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png',
+  'assets/fonts/big-shoulders-display-latin.woff2', 'assets/fonts/big-shoulders-display-latin-ext.woff2',
 ];
 
 self.addEventListener('install', (e) => {
