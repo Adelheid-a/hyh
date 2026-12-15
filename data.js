@@ -1,6 +1,6 @@
 // HYH: ejercicios y rutina. La biblioteca viene de Rutina (mismo gimnasio) más los ejercicios de pierna
 // y glúteo de HYH. Equipo: multiestación de poleas (el cruce solo arriba o abajo), jalón, remo bajo, barras,
-// rack, bancos, máquinas de pierna (prensa, hack, curl femoral, extensión, hip thrust), elíptica y bici.
+// rack, bancos, máquinas de pierna (prensa, curl femoral, extensión, hip thrust), elíptica y bici.
 // sets: número de series; reps: [mín, máx]; unit: 'reps' | 's' (segundos);
 // load (en EXERCISES): 'none' = sin peso; por defecto kg.
 // ill (en EXERCISES): reutiliza la ilustración de otro ejercicio.
@@ -1161,12 +1161,12 @@ const EXERCISES = {
   },
   elev_piernas: {
     g: ['abdomen'],
-    load: 'none', name: 'Elevación de rodillas', alt: 'en la estación de fondos (paralelas)', muscle: 'Abdomen bajo',
+    load: 'none', name: 'Elevación de rodillas en silla', alt: 'estación con respaldo y apoyabrazos (silla del capitán)', muscle: 'Abdomen bajo',
     cue: 'Evita balancearte; elige la variante controlable.',
     how: {
       setup: [
-        'En paralelas: apóyate con los brazos estirados y los hombros abajo. Si cuelgas de una barra: agarre al ancho de los hombros.',
-        'Cuerpo quieto y piernas colgando.',
+        'Espalda pegada al respaldo, antebrazos sobre los apoyos y manos en las manijas.',
+        'Hombros abajo, lejos de las orejas, y piernas colgando quietas.',
       ],
       move: [
         'Sube las rodillas hacia el pecho.',
@@ -1307,13 +1307,14 @@ const DAYS = [
     cardio: { ex: 'bici', text: 'Opcional: 15–20 min moderados al terminar', short: 'Bici opcional' },
   },
   {
-    title: 'Pierna · hack', focus: 'Fuerza · cuádriceps · glúteo · femoral',
+    title: 'Pierna · volumen', focus: 'Sentadilla · glúteo · femoral · tobillo',
     items: [
-      { ex: 'sentadilla_hack', sets: 4, reps: [6, 8], rest: '2–3 min', restSec: 150 },
+      { ex: 'sentadilla', sets: 4, reps: [8, 10], rest: '2–3 min', restSec: 150, cue: 'Más ligera que el lunes (unos 10–15 % menos) y con pausa de 1 s abajo, sin rebotar.' },
       { ex: 'hip_thrust', sets: 3, reps: [10, 12], rest: '90 s', restSec: 90, cue: 'Hoy más repeticiones: menos peso que el miércoles y pausa de 1 s arriba.' },
       { ex: 'curl_femoral', sets: 4, reps: [10, 12], rest: '90 s', restSec: 90 },
       { ex: 'ext_cuadriceps', sets: 3, reps: [12, 15], rest: '60–90 s', restSec: 75 },
       { ex: 'abduccion_polea', sets: 3, reps: [15, 20], perSide: true, rest: '45 s', restSec: 45 },
+      { ex: 'talones', sets: 3, reps: [12, 15], rest: '60 s', restSec: 60, cue: 'Bien para el tobillo después de una torcedura: sube y baja despacio, sin rebotar, con todo el rango que no moleste.' },
     ],
   },
   {
@@ -1341,7 +1342,7 @@ const GROUPS = [
   ['espalda', 'Espalda'], ['pecho', 'Pecho'], ['hombro', 'Hombro'], ['brazos', 'Brazos'],
 ];
 const VOLUME_RANGE = [10, 20];
-const VOLUME_NOTE = 'La sentadilla, la hack y la prensa también trabajan glúteo, pero aquí cuentan solo para cuádriceps: el glúteo recibe más de lo que marca. Los remos también trabajan la parte de atrás del hombro.';
+const VOLUME_NOTE = 'La sentadilla y la prensa también trabajan glúteo, pero aquí cuentan solo para cuádriceps: el glúteo recibe más de lo que marca. Los remos también trabajan la parte de atrás del hombro.';
 
 // fila diaria opcional (no cuenta como serie)
 const EXTRA = { name: 'Caminata', text: '20–30 min a paso ligero, opcional' };
@@ -1350,9 +1351,9 @@ const RULES = {
   warmup: '5 min de elíptica o bici suave y 2–3 series ligeras del primer ejercicio, subiendo el peso poco a poco. No cuentan como series efectivas.',
   execution: 'El primer ejercicio de cada día es de fuerza: pocas repeticiones, peso alto y descanso largo; deja 1–2 repeticiones en reserva y, con barra, nunca llegues al fallo. En los demás, la última serie puede ir hasta que ya no puedas sacar otra con buena técnica. Detén cualquier movimiento que cause dolor agudo.',
   firstWeeks: 'Escoge pesos con los que te sobren 2–3 repeticiones y aprende bien la sentadilla, el press de banca y el hip thrust. Anota todo: desde la semana 3 ya tienes con qué comparar.',
-  progression: 'Doble progresión: el rango es el mínimo, no un tope. Cuando completes el máximo del rango en todas las series con técnica limpia, sube el peso (unos 2.5 kg en barra, hack e hip thrust; el siguiente disco o mancuerna en los demás) y vuelve al mínimo del rango.',
+  progression: 'Doble progresión: el rango es el mínimo, no un tope. Cuando completes el máximo del rango en todas las series con técnica limpia, sube el peso (unos 2.5 kg en barra e hip thrust; el siguiente disco o mancuerna en los demás) y vuelve al mínimo del rango.',
   superset: 'Haz una serie de cada ejercicio seguidas, sin descanso entre ellas, y descansa al terminar las dos.',
-  ankle: 'Nada de saltos ni cuerda. En la sentadilla, un disco delgado bajo los talones si el tobillo no da; en hack y prensa, pies un poco más arriba en la plataforma. Si algo molesta el tobillo, baja el rango o el peso y avisa para cambiar el ejercicio.',
+  ankle: 'Nada de saltos ni cuerda. En la sentadilla, un disco delgado bajo los talones si el tobillo no da; en la prensa, pies un poco más arriba en la plataforma. Si algo molesta el tobillo, baja el rango o el peso y avisa para cambiar el ejercicio.',
   stall: 'Si un ejercicio no mejora peso ni repeticiones en 2–3 semanas, revisa sueño y comida antes de cambiarlo. Si se estancan varios a la vez, toca una semana de descarga.',
   deload: 'Cada 6–8 semanas, o si te sientes cansada todo el tiempo: una semana con la mitad de las series y el mismo peso.',
   cardio: 'Opcional y sin impacto: 15–20 min de elíptica o bici a ritmo moderado al terminar los días de torso. En la elíptica empuja con las piernas, no con los brazos.',

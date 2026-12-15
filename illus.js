@@ -751,9 +751,10 @@ const POSES = {
   elev_piernas(ph, v) {
     const { svg, J } = side({
       hip: [196, 178], torso: -90, headA: -90,
-      arm: { to: [200, 50], bend: 1 },
+      arm: { to: [238, 128], bend: 1 },
       leg: v({ a: 94, b: 88, ft: 20 }, { a: -8, b: 88, ft: 10 }),
-      back: () => post([130, FLOOR], [130, 40]) + post([278, FLOOR], [278, 40]) + beam([126, 46], [282, 46], 8, TONE.metal),
+      // silla del capitán: respaldo vertical y apoyabrazos a la altura del codo
+      back: () => post([168, FLOOR], [168, 40]) + pad([180, 82], [180, 186]) + beam([168, 146], [252, 146], 8, TONE.metal) + pad([184, 138], [248, 138]),
     });
     return svg + (ph ? moveArc(J.hip, 72, 84, 4) + mark([214, 160]) : '');
   },
